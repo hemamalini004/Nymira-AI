@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nymira AI | Imagine Beyond Reality</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0c0615;
+    --surface: #160e24;
+    --surface-2: #1f1531;
+    --line: #35284f;
+    --text: #f4effc;
+    --muted: #a898c6;
+    --accent: #c8a6ff;
+    --accent-deep: #8f4ff0;
+    --warm: #ffb48a;
+    --danger: #ff8fa3;
+    --ok: #9be7c4;
+    --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+    --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(143, 79, 240, 0.28), transparent 60%),
+      radial-gradient(700px 420px at -10% 30%, rgba(255, 180, 138, 0.07), transparent 60%),
+      var(--ink);
+    background-color: var(--ink);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.55;
+    min-height: 100vh;
+    padding: 20px 16px 64px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+
+  /* top bar */
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.01em; }
+  .brand-mark { width: 28px; height: 28px; border-radius: 50%; position: relative;
+    background: conic-gradient(from 210deg, var(--accent-deep), var(--accent), var(--warm), var(--accent-deep));
+    animation: slow-spin 14s linear infinite; }
+  .brand-mark::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--ink); }
+  .badge { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; }
+  @keyframes slow-spin { to { transform: rotate(360deg); } }
+
+  /* hero */
+  .hero { padding-block: 36px 40px; max-width: 760px; }
+  .hero h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.6rem, 8vw, 5.2rem);
+    line-height: 0.98; letter-spacing: -0.02em; margin: 0 0 18px; text-wrap: balance; }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero p { margin: 0; color: var(--muted); font-size: 1.08rem; max-width: 52ch; }
+
+  /* workbench */
+  .bench { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: start; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px; min-width: 0; }
+  .panel.sticky { position: sticky; top: 16px; }
+  .label { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .field + .field { margin-top: 22px; }
+  .label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; min-height: 30px; }
+  .label-row .label { margin: 0; }
+
+  /* prompt box */
+  .prompt-box { border: 1px solid var(--line); border-radius: 14px; background: var(--ink); transition: border-color .15s, box-shadow .15s; }
+  .prompt-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(200, 166, 255, 0.16); }
+  .prompt-box.flash { animation: flash 0.9s ease-out; }
+  @keyframes flash { 0% { box-shadow: 0 0 0 0 rgba(255, 180, 138, 0.7); border-color: var(--warm); } 100% { box-shadow: 0 0 0 14px rgba(255, 180, 138, 0); } }
+  textarea { display: block; width: 100%; min-height: 150px; resize: vertical; padding: 16px 16px 8px; border: 0; border-radius: 14px 14px 0 0;
+    background: transparent; color: var(--text); font: inherit; font-size: 16px; line-height: 1.5; outline: none; }
+  textarea::placeholder { color: #7d6d9c; }
+  .prompt-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px 10px 16px; flex-wrap: wrap; }
+  .prompt-foot .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  .count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .count.warn { color: var(--warm); }
+  .count.over { color: var(--danger); }
+  .error { min-height: 22px; margin-top: 8px; font-size: 13px; color: var(--danger); }
+
+  /* buttons */
+  .pill { appearance: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--text); background: transparent;
+    border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: border-color .15s, background .15s, opacity .15s; }
+  .pill:hover:not(:disabled) { border-color: var(--accent); }
+  .pill:disabled { opacity: 0.6; cursor: progress; }
+  .pill[hidden] { display: none; }
+  .pill.magic { color: #1a0d2e; border-color: transparent; background: linear-gradient(100deg, var(--accent), var(--warm)); }
+  .pill.magic:hover:not(:disabled) { border-color: transparent; filter: brightness(1.06); }
+  .pill.solid { background: var(--accent); border-color: var(--accent); color: #1a0d2e; }
+  .spark { display: inline-block; }
+  .pill.loading .spark { animation: pulse 0.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.35) rotate(15deg); opacity: 0.6; } }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { appearance: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--text);
+    background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s; }
+  .chip:hover { border-color: var(--accent); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #1a0d2e; font-weight: 700; }
+  .pill:focus-visible, .chip:focus-visible, .go:focus-visible, .thumb:focus-visible, .idea:focus-visible { outline: 2px solid var(--warm); outline-offset: 3px; }
+
+  .ideas { display: flex; flex-direction: column; gap: 6px; }
+  .idea { appearance: none; text-align: left; font: inherit; font-size: 14px; color: var(--muted); background: transparent;
+    border: 0; border-left: 2px solid var(--line); padding: 4px 0 4px 12px; cursor: pointer; transition: color .15s, border-color .15s; }
+  .idea:hover { color: var(--text); border-color: var(--accent); }
+
+  .go { width: 100%; margin-top: 26px; padding: 16px 24px; border: 0; border-radius: 14px; cursor: pointer;
+    font: inherit; font-size: 16px; font-weight: 700; color: #1a0d2e;
+    background: linear-gradient(100deg, var(--accent), var(--warm)); box-shadow: 0 10px 30px -10px rgba(200, 166, 255, 0.55);
+    transition: transform .15s, box-shadow .15s, opacity .15s; }
+  .go:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 14px 34px -10px rgba(200, 166, 255, 0.7); }
+  .go:disabled { opacity: 0.7; cursor: progress; }
+  .hint { margin: 10px 0 0; font-size: 12px; color: var(--muted); text-align: center; }
+  kbd { font-family: var(--font-body); font-size: 11px; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+
+  /* stage */
+  .stage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; min-height: 34px; flex-wrap: wrap; }
+  .stage-head .label { margin: 0; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stage { position: relative; display: grid; place-items: center; min-height: 360px; border-radius: 14px; overflow: hidden;
+    background: var(--ink); border: 1px dashed var(--line); }
+  .stage.has-art { border-style: solid; }
+  .stage img { display: block; max-width: 100%; max-height: 72vh; width: auto; height: auto; border-radius: 12px; }
+  .stage img.reveal { animation: reveal 0.7s cubic-bezier(.2,.7,.2,1); }
+  @keyframes reveal { from { opacity: 0; transform: scale(0.97); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+  .empty { padding: 32px; text-align: center; color: var(--muted); max-width: 34ch; }
+  .empty strong { display: block; font-family: var(--font-display); font-size: 1.8rem; font-weight: 400; color: var(--text); margin-bottom: 6px; }
+  .empty.is-error strong { color: var(--danger); }
+  .busy { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; background: rgba(12, 6, 21, 0.82); }
+  .busy::before { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(200,166,255,0.14) 50%, transparent 70%);
+    background-size: 220% 100%; animation: shimmer 1.6s linear infinite; }
+  @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+  .busy[hidden], .empty[hidden], .stage img[hidden] { display: none; }
+  .busy-inner { position: relative; text-align: center; padding: 0 16px; }
+  .orb { width: 54px; height: 54px; margin: 0 auto; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
+  .busy p { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .caption { margin: 14px 0 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+  .caption b { color: var(--text); font-weight: 600; }
+
+  .history-wrap { margin-top: 18px; }
+  .history-wrap[hidden] { display: none; }
+  .history { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 8px; }
+  .thumb { appearance: none; flex: 0 0 auto; padding: 0; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--ink); cursor: pointer; transition: transform .15s, border-color .15s; }
+  .thumb:hover { transform: translateY(-2px); }
+  .thumb[aria-current="true"] { border-color: var(--accent); }
+  .thumb img { display: block; width: 76px; height: 76px; object-fit: cover; }
+
+  /* toast */
+  .toasts { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 20; width: min(92vw, 420px); pointer-events: none; }
+  .toast { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; font-size: 14px; box-shadow: 0 14px 40px -12px rgba(0,0,0,0.7); animation: toast-in .25s ease-out; }
+  .toast.ok { border-color: rgba(155, 231, 196, 0.5); }
+  .toast.bad { border-color: rgba(255, 143, 163, 0.55); }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 860px) {
+    .bench { grid-template-columns: minmax(0, 1fr); }
+    .panel.sticky { position: static; }
+    .stage { min-height: 280px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .brand-mark, .busy::before, .pill.loading .spark { animation: none; }
+    .orb { animation-duration: 2.4s; }
+    .stage img.reveal, .toast, .prompt-box.flash { animation: none; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <header class="bar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Nymira AI</div>
+    <span class="badge">Image studio</span>
+  </header>
+
+  <section class="hero">
+    <h1>Imagine <em>beyond</em> reality.</h1>
+    <p>Describe a scene in your own words, pick a look, and Nymira turns it into an image. Not sure how to phrase it? Let Enhance sharpen your prompt first.</p>
+  </section>
+
+  <main class="bench">
+    <section class="panel" aria-label="Create an image">
+      <div class="field">
+        <div class="label-row">
+          <label class="label" for="prompt">Your prompt</label>
+          <button class="pill" id="undoBtn" type="button" hidden>↩ Undo enhance</button>
+        </div>
+        <div class="prompt-box" id="promptBox">
+          <textarea id="prompt" maxlength="500" placeholder="A lighthouse on a floating island at dusk, whales drifting through the clouds below…"></textarea>
+          <div class="prompt-foot">
+            <div class="tools">
+              <button class="pill magic" id="enhanceBtn" type="button"><span class="spark" aria-hidden="true">✨</span><span id="enhanceLabel">Enhance prompt</span></button>
+              <button class="pill" id="clearBtn" type="button" hidden>Clear</button>
+            </div>
+            <span class="count" id="count">0 / 500</span>
+          </div>
+        </div>
+        <div class="error" id="err" role="alert"></div>
+      </div>
+
+      <div class="field">
+        <span class="label" id="style-label">Style</span>
+        <div class="chips" id="styles" role="group" aria-labelledby="style-label"></div>
+      </div>
+
+      <div class="field">
+        <span class="label">Need a spark?</span>
+        <div class="ideas" id="ideas"></div>
+      </div>
+
+      <button class="go" id="generateBtn" type="button">Generate Image ✨</button>
+      <p class="hint"><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd> to generate</p>
+    </section>
+
+    <section class="panel sticky" aria-label="Result">
+      <div class="stage-head">
+        <span class="label">Stage</span>
+        <div class="actions">
+          <button class="pill" id="copyBtn" type="button" hidden>Copy prompt</button>
+          <button class="pill" id="reuseBtn" type="button" hidden>Reuse prompt</button>
+          <button class="pill solid" id="downloadBtn" type="button" hidden>Download ↓</button>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="empty" id="result"><strong>Your imagination starts here.</strong><span id="resultText">Write a prompt and press generate. Your image appears on this stage.</span></div>
+        <img id="outImg" alt="AI generated image" hidden>
+        <div class="busy" id="busy" hidden><div class="busy-inner"><div class="orb"></div><p id="busyText">Nymira is generating your image. Please wait…</p></div></div>
+      </div>
+      <p class="caption" id="caption" hidden></p>
+      <div class="history-wrap" id="historyWrap" hidden>
+        <span class="label">This session</span>
+        <div class="history" id="history"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+  /* Style presets are added to your prompt text, so /generate still receives { prompt }. */
+  const STYLES = [
+    { id: "none",       name: "Natural",    hint: "" },
+    { id: "cinematic",  name: "Cinematic",  hint: "cinematic lighting, film still, shallow depth of field" },
+    { id: "surreal",    name: "Surreal",    hint: "surreal dreamlike scene, vivid colours, impossible architecture" },
+    { id: "watercolor", name: "Watercolor", hint: "soft watercolor painting, paper texture, gentle washes" },
+    { id: "noir",       name: "Neo-noir",   hint: "neo-noir, neon reflections, rainy night, high contrast" },
+    { id: "render",     name: "3D render",  hint: "polished 3D render, soft studio light, pastel palette" }
+  ];
+  const IDEAS = [
+    "A lighthouse on a floating island at dusk, whales drifting through the clouds below",
+    "A tea house inside a giant glass lantern, fireflies swirling in monsoon rain",
+    "A quiet desert city carved from amber, two moons rising over the dunes",
+    "A paper-craft fox crossing a river made of folded origami boats"
+  ];
+  const MAX = 500;
+
+  const $ = (id) => document.getElementById(id);
+  const promptEl = $("prompt");
+  const state = { style: "none", runs: [], current: -1, beforeEnhance: null };
+
+  /* ---------- helpers ---------- */
+  function toast(message, kind) {
+    const el = document.createElement("div");
+    el.className = "toast " + (kind || "");
+    el.textContent = message;
+    $("toasts").appendChild(el);
+    setTimeout(() => el.remove(), 2800);
+  }
+
+  function updateCount() {
+    const n = promptEl.value.length;
+    const c = $("count");
+    c.textContent = n + " / " + MAX;
+    c.classList.toggle("warn", n > MAX * 0.9 && n <= MAX);
+    c.classList.toggle("over", n > MAX);
+    $("clearBtn").hidden = n === 0;
+  }
+
+  function setPrompt(text) {
+    promptEl.value = text;
+    updateCount();
+    $("err").textContent = "";
+  }
+
+  function hideUndo() { state.beforeEnhance = null; $("undoBtn").hidden = true; }
+
+  /* ---------- controls ---------- */
+  STYLES.forEach((s) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = s.name;
+    b.setAttribute("aria-pressed", String(s.id === state.style));
+    b.addEventListener("click", () => {
+      state.style = s.id;
+      [...$("styles").children].forEach((el, i) => el.setAttribute("aria-pressed", String(STYLES[i].id === s.id)));
+    });
+    $("styles").appendChild(b);
+  });
+
+  IDEAS.forEach((text) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "idea"; b.textContent = text;
+    b.addEventListener("click", () => { hideUndo(); setPrompt(text); promptEl.focus(); });
+    $("ideas").appendChild(b);
+  });
+
+  promptEl.addEventListener("input", () => {
+    updateCount();
+    if (promptEl.value.trim()) $("err").textContent = "";
+  });
+  promptEl.addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") generateImage(); });
+
+  $("generateBtn").addEventListener("click", generateImage);
+  $("enhanceBtn").addEventListener("click", enhancePrompt);
+  $("downloadBtn").addEventListener("click", downloadImage);
+  $("clearBtn").addEventListener("click", () => { hideUndo(); setPrompt(""); promptEl.focus(); });
+  $("undoBtn").addEventListener("click", () => {
+    if (state.beforeEnhance !== null) { setPrompt(state.beforeEnhance); toast("Original prompt restored", "ok"); }
+    hideUndo();
+  });
+  $("reuseBtn").addEventListener("click", () => {
+    const run = state.runs[state.current]; if (!run) return;
+    hideUndo(); setPrompt(run.prompt); promptEl.focus();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  $("copyBtn").addEventListener("click", async () => {
+    const run = state.runs[state.current]; if (!run) return;
+    try { await navigator.clipboard.writeText(run.prompt); toast("Prompt copied", "ok"); }
+    catch (e) { toast("Copy blocked by the browser. Use Reuse prompt instead.", "bad"); }
+  });
+
+  /* ---------- enhance ---------- */
+  async function enhancePrompt() {
+    const button = $("enhanceBtn");
+    const original = promptEl.value.trim();
+
+    if (!original) {
+      $("err").textContent = "Please enter a prompt first!";
+      promptEl.focus();
+      return;
+    }
+
+    button.disabled = true;
+    button.classList.add("loading");
+    $("enhanceLabel").textContent = "Enhancing…";
+
+    try {
+      const response = await fetch("/enhance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: original })
+      });
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Enhancement failed!");
+
+      state.beforeEnhance = original;
+      setPrompt(data.enhanced_prompt);
+      $("undoBtn").hidden = false;
+      const box = $("promptBox");
+      box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash");
+      toast("Prompt enhanced", "ok");
+    } catch (error) {
+      $("err").textContent = error.message;
+    } finally {
+      button.disabled = false;
+      button.classList.remove("loading");
+      $("enhanceLabel").textContent = "Enhance prompt";
+    }
+  }
+
+  /* ---------- stage ---------- */
+  function showMessage(title, text, isError) {
+    $("outImg").hidden = true;
+    $("stage").classList.remove("has-art");
+    const box = $("result");
+    box.hidden = false;
+    box.classList.toggle("is-error", !!isError);
+    box.querySelector("strong").textContent = title;
+    $("resultText").textContent = text;
+  }
+
+  function showRun(index, animate) {
+    const run = state.runs[index];
+    state.current = index;
+    const img = $("outImg");
+    img.classList.remove("reveal");
+    img.src = run.url;
+    img.hidden = false;
+    if (animate) { void img.offsetWidth; img.classList.add("reveal"); }
+    $("result").hidden = true;
+    $("stage").classList.add("has-art");
+    ["downloadBtn", "copyBtn", "reuseBtn"].forEach((id) => { $(id).hidden = false; });
+    const style = STYLES.find((s) => s.id === run.style);
+    const cap = $("caption");
+    cap.hidden = false;
+    cap.textContent = "";
+    const b = document.createElement("b");
+    b.textContent = style.name;
+    cap.append(b, " · " + run.prompt);
+    [...$("history").children].forEach((el, i) => el.setAttribute("aria-current", String(i === index)));
+  }
+
+  function addThumb(index) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "thumb"; b.setAttribute("aria-label", "Show image " + (index + 1));
+    const img = document.createElement("img");
+    img.src = state.runs[index].url; img.alt = "";
+    b.appendChild(img);
+    b.addEventListener("click", () => showRun(index, false));
+    $("history").appendChild(b);
+    $("historyWrap").hidden = false;
+  }
+
+  /* ---------- generate ---------- */
+  async function generateImage() {
+    const typed = promptEl.value.trim();
+    const button = $("generateBtn");
+    if (button.disabled) return;
+
+    if (!typed) {
+      $("err").textContent = "Please enter an image description!";
+      promptEl.focus();
+      return;
+    }
+
+    const style = STYLES.find((s) => s.id === state.style);
+    const fullPrompt = style.hint ? typed + ", " + style.hint : typed;
+
+    button.disabled = true;
+    button.textContent = "Creating your imagination... ✨";
+    $("busy").hidden = false;
+    $("err").textContent = "";
+
+    try {
+      const response = await fetch("/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: fullPrompt })
+      });
+
+      if (!response.ok) {
+        let message = "Image generation failed.";
+        try { const errorData = await response.json(); message = errorData.error || message; } catch (e) {}
+        throw new Error(message);
+      }
+
+      const imageBlob = await response.blob();
+      const url = URL.createObjectURL(imageBlob);
+      state.runs.push({ url: url, prompt: typed, style: state.style });
+      const idx = state.runs.length - 1;
+      addThumb(idx);
+      showRun(idx, true);
+      if (window.matchMedia("(max-width: 860px)").matches) $("stage").scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (error) {
+      $("err").textContent = "Oops! " + error.message;
+      toast(error.message, "bad");
+      if (state.current < 0) showMessage("That didn't work.", error.message, true);
+    } finally {
+      button.disabled = false;
+      button.textContent = "Generate Image ✨";
+      $("busy").hidden = true;
+    }
+  }
+
+  function downloadImage() {
+    const run = state.runs[state.current];
+    if (!run) return;
+    const link = document.createElement("a");
+    link.href = run.url;
+    link.download = "nymira-ai-image-" + (state.current + 1) + ".png";
+    link.click();
+  }
+
+  updateCount();
+</script>
+</body>
+</html>
