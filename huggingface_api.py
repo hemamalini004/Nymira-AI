@@ -1,11 +1,19 @@
 
+import os
+from dotenv import load_dotenv
 from gradio_client import Client
 from PIL import Image
 
+load_dotenv()
+
 SPACE_ID = "hysts/SDXL"
+HF_TOKEN = os.getenv("HF_API_TOKEN")
 
-client = Client(SPACE_ID, verbose=False)
-
+client = Client(
+    SPACE_ID,
+    hf_token=HF_TOKEN,
+    verbose=False
+)
 
 def generate_image(prompt):
     result = client.predict(
@@ -14,5 +22,4 @@ def generate_image(prompt):
     )
 
     image = Image.open(result).copy()
-
     return image
