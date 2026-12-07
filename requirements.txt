@@ -1,0 +1,12 @@
+
+Flask
+requests
+Pillow
+diffusers
+invisible-watermark
+transformers
+accelerate
+safetensors
+torch
+python-dotenv
+ 
