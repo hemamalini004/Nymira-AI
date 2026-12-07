@@ -11,7 +11,7 @@ HF_TOKEN = os.getenv("HF_API_TOKEN")
 
 client = Client(
     SPACE_ID,
-    hf_token=HF_TOKEN,
+    token=HF_TOKEN,
     verbose=False
 )
 
